@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+* **Build fixes** reported by the first real compile (via the new error annotations):
+  `ReaderUi.kt` used Compose's experimental `statusBarsIgnoringVisibility` without an opt-in, and passed an `Int`
+  colour (`bestOn(...)`) where a Compose `Color` is required in the theme-editor preview.
+
 ## 0.3.1
 * **Build fix:** a helper class in `Selection.kt` was named `R`, which clashes with Android's generated resource class
   `com.pageflow.R`. Renamed to `Rc`. (This is the only compile problem I could identify without the build log.)

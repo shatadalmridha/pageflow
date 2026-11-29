@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -132,6 +133,7 @@ fun GoToDialog(count: Int, onGo: (Int) -> Unit, onDismiss: () -> Unit) {
  * Header and footer overlays. They float above the page (the page never resizes) and animate with fade + slide.
  * [visible] is a State so only this composable recomposes when the controls are toggled.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BoxScope.ChromeBars(
     visible: State<Boolean>, theme: ReaderTheme,
@@ -378,13 +380,13 @@ fun CustomThemeEditor(initial: ReaderTheme, onSave: (ReaderTheme) -> Unit, onCan
     // live preview
     Column(Modifier.fillMaxWidth().border(1.dp, Color(0x33000000), RoundedCornerShape(12.dp))) {
         Box(Modifier.fillMaxWidth().background(Color(t.header), RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)).padding(10.dp)) {
-            Text("PageFlow header", color = bestOn(t.header), fontSize = 13.sp)
+            Text("PageFlow header", color = Color(bestOn(t.header)), fontSize = 13.sp)
         }
         Box(Modifier.fillMaxWidth().background(Color(t.page)).padding(14.dp)) {
             Text("The quick brown fox jumps over the lazy dog.\nবাংলা লিপির নমুনা: ক্ষ জ্ঞ শ্রী", color = Color(t.ink), fontSize = 16.sp)
         }
         Box(Modifier.fillMaxWidth().background(Color(t.footer), RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)).padding(10.dp)) {
-            Text("Footer  ·  page 3 / 12", color = bestOn(t.footer), fontSize = 13.sp)
+            Text("Footer  ·  page 3 / 12", color = Color(bestOn(t.footer)), fontSize = 13.sp)
         }
     }
     Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
