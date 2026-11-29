@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.2 – test fix (no app code changed)
+* `FidelityTest.paragraphIdsAreUniqueOrderedAndStableAcrossParses` failed at its first assertion (`FidelityTest.kt:78`,
+  expected `[0, 1, 2, 3]`). **Cause: the test helper, not the parser.** The helper `paras()` only collected top-level
+  paragraphs, so the paragraph inside the table cell (id 2) was never seen and the test compared `[0, 1, 3]`.
+  The parser assigns ids with a single per-parse counter incremented once per paragraph block in document order, so ids
+  are already unique, ordered and repeatable.
+* The test now collects table-cell paragraphs too (`TestDocx.allParas`) and additionally asserts uniqueness and strict
+  document order. Nothing was weakened or removed.
+* Two new tests: ids of paragraphs in table rows/cells follow reading order; Bengali text with a page break in the middle
+  of a paragraph (one paragraph becomes two blocks) keeps ordered, unique, repeatable ids.
+
 ## 0.3.2
 * **Build fixes** reported by the first real compile (via the new error annotations):
   `ReaderUi.kt` used Compose's experimental `statusBarsIgnoringVisibility` without an opt-in, and passed an `Int`

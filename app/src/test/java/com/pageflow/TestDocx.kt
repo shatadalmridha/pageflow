@@ -67,6 +67,17 @@ object TestDocx {
         return DocxParser(f, File(dir, "media")).parse()
     }
 
+    /** Every paragraph in reading order, including those inside table cells (unlike filtering top-level blocks). */
+    fun allParas(d: Doc): List<ParaBlock> {
+        val out = ArrayList<ParaBlock>()
+        for (sec in d.sections) for (b in sec.blocks) when (b) {
+            is ParaBlock -> out.add(b)
+            is TableBlock -> for (row in b.rows) for (cell in row.cells) out.addAll(cell.paras)
+            else -> {}
+        }
+        return out
+    }
+
     // Bengali samples used across tests
     const val BN_WORD = "বাংলা"                    // বাংলা
     const val BN_CONJUNCT = "ক্ষ"       // ক্ষ  (ka + virama + ssa)

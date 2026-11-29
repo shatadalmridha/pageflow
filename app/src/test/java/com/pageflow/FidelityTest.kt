@@ -71,12 +71,42 @@ class FidelityTest {
         assertEquals(720, pf.left); assertEquals(360, pf.right)
     }
 
+    private fun tbl(vararg cells: String) =
+        "<w:tbl><w:tblGrid><w:gridCol w:w=\"3000\"/></w:tblGrid>" + cells.joinToString("") { "<w:tr><w:tc>$it</w:tc></w:tr>" } + "</w:tbl>"
+
+    private fun assertIdsHealthy(ids: List<Int>) {
+        assertEquals("ids must be unique", ids.size, ids.toSet().size)
+        assertEquals("ids must follow document order", ids.sorted(), ids)
+    }
+
     @Test fun paragraphIdsAreUniqueOrderedAndStableAcrossParses() {
-        val body = p(run("a")) + p(run("b")) + "<w:tbl><w:tblGrid><w:gridCol w:w=\"3000\"/></w:tblGrid><w:tr><w:tc>${p(run("c"))}</w:tc></w:tr></w:tbl>" + p(run("d"))
-        val ids1 = paras(parse(body)).map { it.id }
-        val ids2 = paras(TestDocx.parse(tmp.newFolder("again"), body + TestDocx.sect())).map { it.id }
+        // "c" sits inside a table cell: table paragraphs must be collected too, in reading order
+        val body = p(run("a")) + p(run("b")) + tbl(p(run("c"))) + p(run("d"))
+        val ids1 = TestDocx.allParas(parse(body)).map { it.id }
+        val ids2 = TestDocx.allParas(TestDocx.parse(tmp.newFolder("again"), body + TestDocx.sect())).map { it.id }
         assertEquals(listOf(0, 1, 2, 3), ids1)
         assertEquals(ids1, ids2)
+        assertIdsHealthy(ids1)
+    }
+
+    @Test fun tableParagraphsGetIdsInRowAndCellOrder() {
+        val body = p(run("before")) + tbl(p(run("r1")), p(run("r2")) + p(run("r2b"))) + p(run("after"))
+        val all = TestDocx.allParas(parse(body))
+        assertEquals(listOf("before", "r1", "r2", "r2b", "after"), all.map { it.runs.joinToString("") { r -> r.text } })
+        assertEquals(listOf(0, 1, 2, 3, 4), all.map { it.id })
+    }
+
+    @Test fun bengaliIdsStayOrderedAcrossAMidParagraphPageBreakAndAreStable() {
+        // one paragraph that contains a page break becomes two ParaBlocks, each with its own id
+        val split = "<w:p><w:r><w:t>${TestDocx.BN_WORD}</w:t><w:br w:type=\"page\"/><w:t>${TestDocx.BN_CONJUNCT}</w:t></w:r></w:p>"
+        val body = p(run(TestDocx.BN_SENTENCE)) + split + p(run("English tail"))
+        val ids1 = TestDocx.allParas(parse(body)).map { it.id }
+        val ids2 = TestDocx.allParas(TestDocx.parse(tmp.newFolder("bn"), body + TestDocx.sect())).map { it.id }
+        assertEquals(listOf(0, 1, 2, 3), ids1)
+        assertEquals(ids1, ids2)
+        assertIdsHealthy(ids1)
+        val texts = TestDocx.allParas(parse(body)).map { it.runs.joinToString("") { r -> r.text } }
+        assertEquals(listOf(TestDocx.BN_SENTENCE, TestDocx.BN_WORD, TestDocx.BN_CONJUNCT, "English tail"), texts)
     }
 
     // ---------- tables

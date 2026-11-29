@@ -1,6 +1,8 @@
 # Testing – what is automated and what is not
 
-**Nothing below has been executed yet.** The automated tests are written and desk-checked but need the first CI run;
+**Status:** the first CI run compiled everything and executed the unit tests; one test failed because of a bug in the test itself (fixed, see CHANGELOG). The corrected suite has not been re-run yet. The device checklist (section B) has not been done.
+
+(Original note: nothing below had been executed when it was written.) The automated tests are written and desk-checked but need the first CI run;
 the device checklist needs a person with a phone. Do not treat either as "passed" until you have seen it pass.
 
 ## A. Automated unit tests (run by GitHub Actions: step "Unit tests", reports in artifact `test-reports`)
